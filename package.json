@@ -1,0 +1,68 @@
+{
+  "name": "mnemo-persist",
+  "version": "0.1.0",
+  "description": "Persist state from memory to disk through the browser without lost updates or false saves. Per-key write queues, honest errors, and a test kit that can hold writes.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./webext": {
+      "types": "./dist/types/webext.d.ts",
+      "default": "./src/webext.js"
+    },
+    "./testing": {
+      "types": "./dist/types/testing.d.ts",
+      "default": "./src/testing.js"
+    }
+  },
+  "types": "./dist/types/index.d.ts",
+  "files": [
+    "src",
+    "dist/types",
+    "LICENSE",
+    "ADDITIONAL_TERMS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "robots.txt"
+  ],
+  "sideEffects": false,
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "build:types": "tsc -p tsconfig.json",
+    "typecheck": "npm run build:types && tsc -p test/types",
+    "size": "node bench/size.mjs",
+    "ci": "npm test && npm run typecheck && npm run size",
+    "prepack": "npm run build:types",
+    "prepublishOnly": "npm run ci"
+  },
+  "keywords": [
+    "browser-extension",
+    "web-extension",
+    "chrome-storage",
+    "storage",
+    "persist",
+    "settings",
+    "concurrency",
+    "lost-update"
+  ],
+  "author": "WATT3D <WATT3D@protonmail.com>",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iWhatty/mnemo-persist.git"
+  },
+  "homepage": "https://github.com/iWhatty/mnemo-persist#readme",
+  "bugs": {
+    "url": "https://github.com/iWhatty/mnemo-persist/issues"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0",
+    "typescript": "5.9.3"
+  }
+}
