@@ -4,6 +4,7 @@
 // Operations are never retried through another API style.
 
 import { MnemoError, codes } from './errors.js';
+import { forwardRemoveSupport, requireRemove } from './removal.js';
 
 /**
  * @typedef {object} NativeStorageArea
@@ -67,7 +68,7 @@ export function createStorageArea({ area, mode = 'promise', getLastError = () =>
   }
 
   const run = mode === 'callback' ? callbackRun : promiseRun;
-  return {
+  const adapter = {
     /** @param {string | string[] | null} keys @returns {Promise<Record<string, unknown>>} */
     async get(keys) {
       return (await run('get', keys)) || {};
@@ -78,10 +79,12 @@ export function createStorageArea({ area, mode = 'promise', getLastError = () =>
     },
     /** @param {string | string[]} keys @returns {Promise<void>} */
     async remove(keys) {
-      if (typeof area.remove !== 'function') throw new MnemoError(codes.INVALID_ARGUMENT, 'This storage area has no remove()');
+      requireRemove(area);
       await run('remove', keys);
     },
   };
+  forwardRemoveSupport(adapter.remove, area);
+  return adapter;
 }
 
 /**

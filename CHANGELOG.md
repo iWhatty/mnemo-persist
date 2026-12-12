@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.1.0 - unreleased
+## Unreleased
+
+- `mutateKeys` now rejects unsupported removals before writing any keys.
+- Changes to a reducer's removal list during a pending write can no longer delete extra keys.
+
+## 0.1.0 - 2026-11-12
 
 First release.
 

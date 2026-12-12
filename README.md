@@ -86,9 +86,13 @@ nothing, as long as it fires before the commit starts.
 `mutateKeys(keys, reduce, { signal }?)` is one critical section over several
 keys. The reducer receives the present values of those keys and returns
 `{ values?, remove?, result }`, touching only the declared keys. It shares
-queues with `mutate`, takes every key at once, and cannot deadlock. Writes and
-removes are two native calls: if the browser stops between them, only the
-write lands.
+queues with `mutate`, takes every key at once, and cannot deadlock.
+
+If a reducer requests a removal and the storage area lacks `remove()`,
+the mutation rejects with `INVALID_ARGUMENT` before writing any values.
+This also applies to areas wrapped by `createStorageArea`. With removal
+support, the write and removal still use two native calls. If the second
+call fails or the browser stops between them, the write can persist.
 
 ## Reads
 

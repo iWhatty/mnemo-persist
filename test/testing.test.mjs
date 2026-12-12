@@ -102,6 +102,35 @@ test('separate owners over one fake model separate contexts: the queue does not 
   assert.deepEqual(fake.snapshot().map, { a: 1 }, 'b is lost: use one owner or one key per entry');
 });
 
+for (const adapter of ['direct', 'promise', 'callback']) {
+  test(`mutateKeys (${adapter}): unsupported removal prevents the entire write and releases both keys`, async () => {
+    const initial = { a: 1, b: 2 };
+    const fake = createFakeStorageArea({ mode: adapter === 'callback' ? 'callback' : 'promise', initial });
+    const mutations = createMutations(adapter === 'direct' ? fake.area : wire(fake));
+    delete fake.area.remove;
+    await assert.rejects(mutations.mutateKeys(['a', 'b'], () => ({ values: { a: 3 }, remove: ['b'] })),
+      error => isMnemoError(error, codes.INVALID_ARGUMENT));
+    assert.deepEqual(fake.calls.map(call => call.method), ['get']);
+    assert.deepEqual(fake.snapshot(), initial);
+    await mutations.mutateKeys(['a', 'b'], current => ({ values: { a: current.a + 1, b: current.b + 1 }, remove: [] }));
+    assert.deepEqual(fake.snapshot(), { a: 2, b: 3 });
+  });
+}
+
+test('mutateKeys only removes validated keys even if the reducer result changes during the write', async () => {
+  const fake = createFakeStorageArea({ initial: { a: 1, b: 2, c: 3 } });
+  const mutations = createMutations(wire(fake));
+  const held = fake.hold('set');
+  const remove = ['b', 'b'];
+  const pending = mutations.mutateKeys(['a', 'b'], () => ({ values: { a: 4 }, remove }));
+  await held.reached;
+  remove.push('c');
+  held.release();
+  await pending;
+  assert.deepEqual(fake.calls.at(-1), { method: 'remove', input: ['b'] });
+  assert.deepEqual(fake.snapshot(), { a: 4, c: 3 });
+});
+
 test('mutateKeys over the fake commits writes and removes; remove failure surfaces', async () => {
   const fake = createFakeStorageArea({ mode: 'callback', initial: { config: { level: 1 }, strip: true } });
   const mutations = createMutations(wire(fake));

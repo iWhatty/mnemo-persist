@@ -4,6 +4,7 @@
 // devices. Reducers are local functions, never code received by message.
 
 import { MnemoError, codes } from './errors.js';
+import { requireRemove } from './removal.js';
 
 const RESOLVED = Promise.resolve();
 const noop = () => {};
@@ -55,13 +56,6 @@ export function createMutations(storageArea) {
     return pending;
   }
 
-  function removeKeys(keys) {
-    if (typeof storageArea.remove !== 'function') {
-      throw new MnemoError(codes.INVALID_ARGUMENT, 'This storage area has no remove(); a reducer cannot remove keys');
-    }
-    return storageArea.remove(keys);
-  }
-
   return {
     /**
      * Read the key's persisted value, reduce it, commit, then resolve with `result`.
@@ -86,7 +80,7 @@ export function createMutations(storageArea) {
         const removes = readRemoveFlag(change);
         if (writes && removes) throw invalid('A mutation cannot both write and remove');
         if (writes) await storageArea.set({ [key]: /** @type {{ value: unknown }} */ (change).value });
-        else if (removes) await removeKeys(key);
+        else if (removes) await requireRemove(storageArea).call(storageArea, key);
         return change.result;
       });
     },
@@ -117,17 +111,20 @@ export function createMutations(storageArea) {
         throwIfAborted(signal);
         if (!isPlainObject(change)) throw invalid('Expected a mutation result object');
         const values = change.values === undefined ? {} : change.values;
-        const remove = change.remove === undefined ? [] : change.remove;
+        const requested = change.remove === undefined ? [] : change.remove;
         if (!isPlainObject(values)) throw invalid('values must be an object');
-        if (!Array.isArray(remove)) throw invalid('remove must be an array of keys');
+        if (!Array.isArray(requested)) throw invalid('remove must be an array of keys');
+        // Snapshot before validation so a pending set cannot change which keys we remove.
+        const remove = requested.length ? [...new Set(requested)] : [];
         const declared = new Set(names);
         const written = Object.keys(values);
         for (const key of [...written, ...remove]) {
           if (!declared.has(key)) throw invalid(`Key "${key}" was not declared for this mutation`);
         }
         if (remove.some(key => Object.hasOwn(values, key))) throw invalid('A key cannot be both written and removed');
+        const removeKeys = remove.length ? requireRemove(storageArea) : null;
         if (written.length) await storageArea.set(values);
-        if (remove.length) await removeKeys([...new Set(remove)]);
+        if (removeKeys) await removeKeys.call(storageArea, remove);
         return change.result;
       });
     },
