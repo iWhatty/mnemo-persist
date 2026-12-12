@@ -87,6 +87,8 @@ nothing, as long as it fires before the commit starts.
 keys. The reducer receives the present values of those keys and returns
 `{ values?, remove?, result }`, touching only the declared keys. It shares
 queues with `mutate`, takes every key at once, and cannot deadlock.
+It copies the top-level entries of `values` and the removal list before
+writing. Keep nested objects unchanged until the mutation settles.
 
 If a reducer requests a removal and the storage area lacks `remove()`,
 the mutation rejects with `INVALID_ARGUMENT` before writing any values.

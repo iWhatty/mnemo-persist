@@ -123,7 +123,8 @@ export function createMutations(storageArea) {
         }
         if (remove.some(key => Object.hasOwn(values, key))) throw invalid('A key cannot be both written and removed');
         const removeKeys = remove.length ? requireRemove(storageArea) : null;
-        if (written.length) await storageArea.set(values);
+        // A provider may read the record after the reducer's owner edits it.
+        if (written.length) await storageArea.set(Object.fromEntries(written.map(key => [key, values[key]])));
         if (removeKeys) await removeKeys.call(storageArea, remove);
         return change.result;
       });

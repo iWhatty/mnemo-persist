@@ -117,13 +117,16 @@ for (const adapter of ['direct', 'promise', 'callback']) {
   });
 }
 
-test('mutateKeys only removes validated keys even if the reducer result changes during the write', async () => {
+test('mutateKeys only writes and removes validated keys if the reducer result changes during the write', async () => {
   const fake = createFakeStorageArea({ initial: { a: 1, b: 2, c: 3 } });
   const mutations = createMutations(wire(fake));
   const held = fake.hold('set');
   const remove = ['b', 'b'];
-  const pending = mutations.mutateKeys(['a', 'b'], () => ({ values: { a: 4 }, remove }));
+  const values = { a: 4 };
+  const pending = mutations.mutateKeys(['a', 'b'], () => ({ values, remove }));
   await held.reached;
+  values.a = 5;
+  values.c = 6;
   remove.push('c');
   held.release();
   await pending;
