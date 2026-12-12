@@ -1,5 +1,12 @@
 # mnemo-persist
 
+[![npm](https://badgen.net/npm/v/mnemo-persist)](https://www.npmjs.com/package/mnemo-persist)
+[![downloads](https://badgen.net/npm/dm/mnemo-persist)](https://www.npmjs.com/package/mnemo-persist)
+[![bundle size](https://deno.bundlejs.com/?q=mnemo-persist&badge)](https://bundlejs.com/?q=mnemo-persist)
+[![license: source-available](https://badgen.net/static/license/source-available/blue)](https://github.com/iWhatty/mnemo-persist/blob/main/LICENSE)
+[![stars](https://badgen.net/github/stars/iWhatty/mnemo-persist)](https://github.com/iWhatty/mnemo-persist)
+[![types](https://badgen.net/npm/types/mnemo-persist)](https://www.npmjs.com/package/mnemo-persist)
+
 Persist state from memory to disk through the browser, safely: no lost
 updates, no false "saved", and failed reads that never look like empty ones.
 
@@ -159,5 +166,7 @@ change commits, and treat a version newer than your code as an error.
 
 ## License
 
-AGPL-3.0 with additional terms. See [LICENSE](LICENSE) and
-[ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md).
+Source-available under the WATT3D Source License (AGPL-3.0 with Additional Terms).
+See [LICENSE](https://github.com/iWhatty/mnemo-persist/blob/main/LICENSE) and
+[ADDITIONAL_TERMS.md](https://github.com/iWhatty/mnemo-persist/blob/main/ADDITIONAL_TERMS.md)
+for the full terms.
