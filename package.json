@@ -1,6 +1,6 @@
 {
   "name": "mnemo-persist",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Persist state from memory to disk through the browser without lost updates or false saves. Per-key write queues, honest errors, and a test kit that can hold writes.",
   "type": "module",
   "exports": {
